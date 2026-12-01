@@ -19,15 +19,22 @@ import ParticlesBackground from "./ParticlesBackground";
 
 type Screen = "START" | "INTRO" | "STORY" | "HEARTS" | "CONFESSION" | "SUCCESS" | "FAILURE";
 
+/**
+ * Definizione della struttura dati per ogni capitolo della Timeline.
+ */
 interface SlideData {
-    chapter: string;
-    screen: Screen;
-    title: string;
-    subtitle: string;
-    body: string;
-    icon: React.ComponentType<{ className?: string }>;
+    chapter: string; // Numero romano del capitolo
+    screen: Screen;  // Identificativo per cambiare lo sfondo dinamico
+    title: string;   // Titolo principale
+    subtitle: string; // Sottotitolo o data
+    body: string;    // Testo narrativo (supporta \n)
+    icon: React.ComponentType<{ className?: string }>; // Icona Lucide associata
 }
 
+/**
+ * Array contenente tutti i capitoli della storia.
+ * Ogni elemento definisce il contenuto e l'atmosfera visiva (screen).
+ */
 const timelineSlides: SlideData[] = [
     {
         chapter: "I",
@@ -95,6 +102,10 @@ const timelineSlides: SlideData[] = [
     },
 ];
 
+/**
+ * Varianti di animazione per le transizioni tra le slide.
+ * Gestiscono l'ingresso e l'uscita laterale (effetto carousel).
+ */
 const variants = {
     hidden: (direction: number) => {
         return {
@@ -116,15 +127,19 @@ const variants = {
         };
     }
 };
+
 interface TimelineProps {
-    onComplete?: () => void;
+    onComplete?: () => void; // Callback chiamata al termine dell'ultimo capitolo
 }
 
+/**
+ * Componente principale Timeline: Gestisce la narrazione sequenziale della storia.
+ */
 export default function Timeline({ onComplete }: TimelineProps) {
+    // Stato per la slide corrente e la direzione del movimento (1 o -1)
     const [[page, direction], setPage] = useState([0, 0]);
 
-
-    
+    // Funzione per navigare avanti o indietro
     const paginate = (newDirection: number) => {
         const nextSlide = page + newDirection;
         if (nextSlide >= 0 && nextSlide < timelineSlides.length) {
@@ -132,13 +147,13 @@ export default function Timeline({ onComplete }: TimelineProps) {
         }
     };
 
-    // Calculate current slide (safe index)
+    // Estrazione dei dati della slide corrente
     const currentSlide = timelineSlides[page];
     const Icon = currentSlide.icon;
 
     return (
         <div className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-hidden">
-            {/* Backgrounds */}
+            {/* Layer degli sfondi: Dinamico (scena) + Particelle (fisso) */}
             <div className="absolute inset-0 z-0">
                 <DynamicBackground screen={currentSlide.screen} />
             </div>
@@ -146,7 +161,7 @@ export default function Timeline({ onComplete }: TimelineProps) {
                 <ParticlesBackground />
             </div>
 
-            {/* Slide Content */}
+            {/* Contenuto della Slide con AnimatePresence per transizioni fluide */}
             <div className="relative z-10 w-full max-w-2xl px-6 flex-1 flex flex-col justify-center items-center text-center">
                 <AnimatePresence mode="wait" custom={direction}>
                     <motion.div
@@ -163,17 +178,17 @@ export default function Timeline({ onComplete }: TimelineProps) {
                         }}
                         className="flex flex-col items-center w-full"
                     >
-                        {/* Chapter Number */}
+                        {/* Numero del Capitolo in stile Serif/Zelda */}
                         <div className="text-[#D4AF37] font-serif text-6xl mb-6 tracking-widest drop-shadow-[0_0_15px_rgba(212,175,55,0.5)]">
                             {currentSlide.chapter}
                         </div>
                         
-                        {/* Icon */}
+                        {/* Icona rappresentativa del capitolo */}
                         <div className="mb-8 p-4 rounded-full bg-black/30 border border-[#D4AF37]/30 backdrop-blur-sm">
                             <Icon className="w-8 h-8 text-[#D4AF37]" />
                         </div>
 
-                        {/* Title & Subtitle */}
+                        {/* Titolo e Sottotitolo */}
                         <h2 className="text-white font-bold text-3xl md:text-4xl mb-3 drop-shadow-md">
                             {currentSlide.title}
                         </h2>
@@ -181,7 +196,7 @@ export default function Timeline({ onComplete }: TimelineProps) {
                             {currentSlide.subtitle}
                         </h3>
 
-                        {/* Body Text */}
+                        {/* Testo narrativo principale */}
                         <p className="text-gray-200 text-lg md:text-xl leading-relaxed whitespace-pre-line max-w-lg mx-auto drop-shadow-sm">
                             {currentSlide.body}
                         </p>
@@ -189,8 +204,9 @@ export default function Timeline({ onComplete }: TimelineProps) {
                 </AnimatePresence>
             </div>
 
-            {/* Navigation & Controls */}
+            {/* UI di Navigazione: Frecce laterali e Contatore capitoli */}
             <div className="relative z-20 w-full max-w-md mx-auto flex items-center justify-between px-8 pb-12">
+                {/* Pulsante Indietro (disabilitato alla prima slide) */}
                 <button
                     onClick={() => paginate(-1)}
                     disabled={page === 0}
@@ -200,11 +216,12 @@ export default function Timeline({ onComplete }: TimelineProps) {
                     <ChevronLeft className="w-6 h-6" />
                 </button>
 
-                {/* Counter */}
+                {/* Indicatore di progresso (es. IV / VIII) */}
                 <div className="text-[#D4AF37] font-serif tracking-widest text-lg drop-shadow-[0_0_5px_rgba(212,175,55,0.8)]">
                     {currentSlide.chapter} / {timelineSlides[timelineSlides.length - 1].chapter}
                 </div>
 
+                {/* Pulsante Avanti: Se è l'ultima slide, richiama onComplete per passare alla confessione */}
                 <button
                     onClick={() => {
                         if (page === timelineSlides.length - 1) {

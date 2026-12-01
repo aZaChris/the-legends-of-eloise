@@ -9,26 +9,29 @@ import Triforce from "@/components/Triforce";
 import Timeline from "@/components/Timeline";
 import Hero from "@/components/Hero";
 
-// Screen types
+// Definizione degli stati delle schermate dell'applicazione
 type Screen = "START" | "TIMELINE" | "CONFESSION" | "SUCCESS" | "FAILURE";
 
 export default function Home() {
+  // Stato per la schermata attualmente visualizzata
   const [currentScreen, setCurrentScreen] = useState<Screen>("START");
+  // Stato per tracciare se l'audio è stato avviato correttamente
   const [audioStarted, setAudioStarted] = useState(false);
+  // Riferimento all'elemento audio HTML
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Timer for Zelda's Lullaby
-  const [startTime, setStartTime] = useState<number | null>(null);
-  const [listenDuration, setListenDuration] = useState<string>("00:00");
+  // Stati per il timer segreto (Zelda's Lullaby duration)
+  const [startTime, setStartTime] = useState<number | null>(null); // Timestamp di inizio
+  const [listenDuration, setListenDuration] = useState<string>("00:00"); // Durata formattata
 
-  // Easter Egg state
+  // Stato per attivare l'overlay dell'Easter Egg (Triforce click)
   const [showEasterEgg, setShowEasterEgg] = useState(false);
 
-  // Failure animation states
+  // Stati per la sequenza di "Game Over" (FAILURE)
   const [failureStage, setFailureStage] = useState<"HIT" | "EMPTYING" | "GAMEOVER">("HIT");
-  const [heartsCount, setHeartsCount] = useState(5);
+  const [heartsCount, setHeartsCount] = useState(5); // Contatore dei cuori visibili
 
-  // Handle failure sequence
+  // Gestione della sequenza di fallimento: dall'impatto allo svuotamento dei cuori
   useEffect(() => {
     if (currentScreen === "FAILURE") {
       setFailureStage("HIT");
@@ -38,6 +41,7 @@ export default function Home() {
     }
   }, [currentScreen]);
 
+  // Animazione dello svuotamento progressivo dei cuori
   useEffect(() => {
     if (failureStage === "EMPTYING" && heartsCount > 0) {
       const interval = setInterval(() => setHeartsCount(prev => prev - 1), 300);
@@ -46,20 +50,20 @@ export default function Home() {
     }
   }, [failureStage, heartsCount]);
 
-  // Auto-start audio on mount
+  // Tentativo di avvio automatico dell'audio al caricamento della pagina
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = 0.5;
       audioRef.current.play()
         .then(() => {
           setAudioStarted(true);
-          setStartTime(Date.now());
+          setStartTime(Date.now()); // Il timer parte se l'autoplay funziona
         })
-        .catch(e => console.log("Autoplay blocked by browser:", e));
+        .catch(e => console.log("Autoplay bloccato dal browser (richiesta interazione):", e));
     }
   }, []);
 
-  // Format final duration
+  // Calcola e formatta la durata finale dell'ascolto per la schermata finale
   const finalizeTimer = () => {
     if (startTime) {
       const durationMs = Date.now() - startTime;
@@ -69,22 +73,22 @@ export default function Home() {
     }
   };
 
+  // Gestisce il primo clic dell'utente ("Inizia") per sbloccare l'audio e avviare il timer
   const handleStartInteraction = () => {
-    // Timer starts exactly when user presses "Inizia"
-    setStartTime(Date.now());
-    // If autoplay was blocked, try again on first user interaction
+    setStartTime(Date.now()); // Timer parte esattamente al clic
     if (!audioStarted && audioRef.current) {
       audioRef.current.volume = 0.5;
       audioRef.current.play()
         .then(() => setAudioStarted(true))
-        .catch(e => console.error("Audio play failed:", e));
+        .catch(e => console.error("Avvio audio fallito:", e));
     }
     setCurrentScreen("TIMELINE");
   };
 
+  // Funzione per navigare verso la schermata successiva
   const nextScreen = (screen: Screen) => {
     if (screen === "SUCCESS") {
-      finalizeTimer();
+      finalizeTimer(); // Calcolo finale del tempo ascoltato
     }
     setCurrentScreen(screen);
   };
@@ -98,10 +102,11 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+      {/* Sfondo dinamico: caricato per tutte le schermate tranne la Timeline (che ne gestisce uno proprio) */}
       {currentScreen !== "TIMELINE" && <DynamicBackground screen={currentScreen as NonNullable<React.ComponentProps<typeof DynamicBackground>["screen"]>} />}
 
 
-      {/* Vignette Overlay for Failure */}
+      {/* Overlay Vignette: Effetto di oscuramento dei bordi visibile solo in caso di fallimento */}
       <AnimatePresence>
         {currentScreen === "FAILURE" && (
           <motion.div
@@ -113,12 +118,12 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Corner UI Decoration / Easter Egg Trigger */}
+      {/* Decorazione UI nell'angolo: La Triforza che attiva l'Easter Egg */}
       <div className="fixed top-4 right-4 z-50 opacity-40">
         <Triforce size="sm" onEasterEgg={() => setShowEasterEgg(true)} />
       </div>
 
-      {/* Easter Egg Overlay */}
+      {/* Overlay dell'Easter Egg: Visualizzato dopo 3 clic sulla Triforza */}
       <AnimatePresence>
         {showEasterEgg && (
           <motion.div
@@ -144,6 +149,7 @@ export default function Home() {
       </AnimatePresence>
 
       <AnimatePresence mode="wait">
+        {/* Schermata di Copertina: Punto di ingresso per sbloccare l'audio */}
         {currentScreen === "START" && (
           <motion.div
             key="start"
@@ -189,6 +195,7 @@ export default function Home() {
           </motion.div>
         )}
 
+        {/* Componente Timeline: Gestisce la narrazione dei capitoli */}
         {currentScreen === "TIMELINE" && (
           <motion.div
             key="timeline"
@@ -199,6 +206,7 @@ export default function Home() {
           </motion.div>
         )}
 
+        {/* Schermata di Confessione: Il momento della scelta fatale */}
         {currentScreen === "CONFESSION" && (
           <motion.div
             key="confession"
@@ -242,6 +250,7 @@ export default function Home() {
           </motion.div>
         )}
 
+        {/* Schermata di Successo: Messaggio finale e visualizzazione del tempo trascorso */}
         {currentScreen === "SUCCESS" && (
           <motion.div
             key="success"
@@ -272,7 +281,7 @@ export default function Home() {
               <p className="text-2xl font-fantasy">continuare questa storia insieme.</p>
             </motion.div>
 
-            {/* Secret Timer Message */}
+            {/* Messaggio Segreto del Timer: Mostra i minuti passati ad ascoltare l'audio */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -285,18 +294,19 @@ export default function Home() {
           </motion.div>
         )}
 
+        {/* Schermata di Fallimento: Game Over con animazione di caduta dell'eroe e dei cuori */}
         {currentScreen === "FAILURE" && (
           <motion.div
             key="failure"
             {...transitionProps}
             className="z-30 max-w-md flex flex-col items-center"
           >
-            {/* Hero Animation */}
+            {/* Animazione dell'eroe che cade */}
             <div className="mb-8">
               <Hero isFalling={failureStage !== "HIT"} />
             </div>
 
-            {/* Life Hearts Emptying */}
+            {/* Visualizzazione dei cuori che si svuotano progressivamente */}
             <div className="flex gap-2 mb-12">
               {Array.from({ length: 5 }).map((_, i) => (
                 <ZeldaHeart key={i} filled={i < heartsCount} />
@@ -321,6 +331,7 @@ export default function Home() {
                     <p>e compagnia nelle future side quest.</p>
                   </div>
 
+                  {/* Pulsanti per riprovare la quest */}
                   <div className="flex flex-col gap-4 w-full">
                     <button
                       onClick={() => nextScreen("CONFESSION")}
