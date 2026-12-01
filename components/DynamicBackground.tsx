@@ -4,6 +4,10 @@ import { motion, AnimatePresence } from "framer-motion";
 
 type Screen = "START" | "INTRO" | "STORY" | "HEARTS" | "CONFESSION" | "SUCCESS" | "FAILURE";
 
+/**
+ * Componente DynamicBackground: Gestisce lo sfondo dinamico dell'applicazione.
+ * Cambia scenario in base alla schermata corrente ('screen'), utilizzando transizioni fluide.
+ */
 export default function DynamicBackground({ screen }: { screen: Screen }) {
     return (
         <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-black">
@@ -28,6 +32,10 @@ export default function DynamicBackground({ screen }: { screen: Screen }) {
     );
 }
 
+/**
+ * NightSky: Uno sfondo notturno stellato con colline silenziose e nebbia.
+ * Utilizzato per le fasi iniziali e di introduzione.
+ */
 function NightSky() {
     return (
         <div className="absolute inset-0 bg-[#050b1a]">
@@ -61,6 +69,10 @@ function NightSky() {
     );
 }
 
+/**
+ * MagicForest: Una foresta incantata con luci fluttuanti verde smeraldo.
+ * Rappresenta la fase della storia e della scoperta.
+ */
 function MagicForest() {
     return (
         <div className="absolute inset-0 bg-[#0a1f0a]">
@@ -97,6 +109,10 @@ function MagicForest() {
     );
 }
 
+/**
+ * TwilightSky: Un cielo al tramonto con sfumature violacee e bagliori dorati.
+ * Evoca un'atmosfera romantica e riflessiva.
+ */
 function TwilightSky() {
     return (
         <div className="absolute inset-0 bg-gradient-to-b from-[#1a0b2e] via-[#4a1d33] to-[#7a4d2e]">
@@ -122,6 +138,10 @@ function TwilightSky() {
     );
 }
 
+/**
+ * AncientTemple: Un tempio antico con silhouette architettoniche minimaliste.
+ * Utilizzato per il momento solenne della confessione.
+ */
 function AncientTemple() {
     return (
         <div className="absolute inset-0 bg-[#1a1a1a]">
@@ -137,6 +157,10 @@ function AncientTemple() {
     );
 }
 
+/**
+ * DawnSky: Un'alba luminosa e speranzosa con particelle bianche che salgono.
+ * Simboleggia il successo della quest e un nuovo inizio.
+ */
 function DawnSky() {
     return (
         <div className="absolute inset-0 bg-gradient-to-b from-[#87ceeb] via-[#f5e6d3] to-[#ffcc33]/20">
@@ -162,6 +186,10 @@ function DawnSky() {
     );
 }
 
+/**
+ * FailureSky: Uno sfondo cupo e scuro con gradienti rossastri.
+ * Utilizzato per la schermata di Game Over.
+ */
 function FailureSky() {
     return (
         <div className="absolute inset-0 bg-[#0a0a0a]">
